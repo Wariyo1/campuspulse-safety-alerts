@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CampusPulse — Campus Safety Dispatch</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 2rem auto; padding: 0 1rem; background: #0f172a; color: #f8fafc; }
+    .card { background: #1e293b; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; }
+    input, select, button { width: 100%; padding: 0.65rem; margin-top: 0.5rem; border-radius: 6px; border: 1px solid #334155; box-sizing: border-box; }
+    button { background: #ef4444; color: white; font-weight: bold; border: none; cursor: pointer; margin-top: 1rem; }
+    button:hover { background: #dc2626; }
+    pre { background: #020617; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>CampusPulse Safety Alert Dispatch</h1>
+  <div class="card">
+    <h3>Broadcast Campus Incident</h3>
+    <select id="zone">
+      <option value="North Campus">North Campus</option>
+      <option value="Main Quad">Main Quad</option>
+      <option value="Science Center">Science Center</option>
+    </select>
+    <select id="severity">
+      <option value="WARNING">WARNING (Zone-Targeted)</option>
+      <option value="CRITICAL">CRITICAL (Campus-Wide Override)</option>
+    </select>
+    <input id="desc" placeholder="Incident details (e.g., Power outage in Goddard Library)" />
+    <button onclick="sendAlert()">Dispatch SMS Alert</button>
+  </div>
+  <pre id="output">Ready to dispatch alerts...</pre>
+
+  <script>
+    async function sendAlert() {
+      const res = await fetch("/api/incidents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          zone: document.getElementById("zone").value,
+          severity: document.getElementById("severity").value,
+          description: document.getElementById("desc").value
+        })
+      });
+      document.getElementById("output").textContent = JSON.stringify(await res.json(), null, 2);
+    }
+  </script>
+</body>
+</html>
